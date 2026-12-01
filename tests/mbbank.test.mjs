@@ -58,6 +58,19 @@ test('MB: rejects duplicate reference numbers', () => {
   assert.throws(() => parseMbPages(pages), /trùng/);
 });
 
+test('MB: accepts deposit interest references matching the account and posting date', () => {
+  const pages = sample();
+  pages[0].cells.find(c => c.text === 'TT26227474002303').text = '0001234567-20260815';
+  pages[0].cells.find(c => c.text === 'Hoan lai').text = 'Tra lai tien gui';
+  const parsed = parseMbPages(pages);
+  assert.equal(parsed.rows[1].detail, 'MB:0001234567:0001234567-20260815');
+  assert.equal(parsed.rows[1].creditAmount, 7000000);
+  for (const reference of ['0009999999-20260815', '0001234567-20260814', 'invalid']) {
+    pages[0].cells.find(c => c.x === 89 && c.y === 245).text = reference;
+    assert.throws(() => parseMbPages(pages), /dòng 2/);
+  }
+});
+
 test('MB: rejects Excel or renamed non-PDF files before parsing', async () => {
   await assert.rejects(() => parseMbStatement(Buffer.from('not a PDF')), /PDF sao kê MB gốc/);
 });

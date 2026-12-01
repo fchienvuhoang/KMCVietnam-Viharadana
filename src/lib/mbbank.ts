@@ -65,7 +65,10 @@ export function parseMbPages(pages: MbPdfPage[]): ParsedStatement {
       const debitAmount = mbAmount(column(0.27, 0.34));
       const creditAmount = mbAmount(column(0.34, 0.415));
       const description = column(0.415, 0.672);
-      if (!/^(?:[A-Z]{2}\d+|CHG[A-Z0-9]+)$/.test(reference) || !description || (debitAmount > 0) === (creditAmount > 0)) {
+      // Deposit interest uses the account number and posting date as its reference.
+      const [day, month, year] = anchor.text.slice(0, 10).split("/");
+      const isInterestReference = reference === `${accountNumber}-${year}${month}${day}`;
+      if ((!/^(?:[A-Z]{2}\d+|CHG[A-Z0-9]+)$/.test(reference) && !isInterestReference) || !description || (debitAmount > 0) === (creditAmount > 0)) {
         throw new Error(`Không đọc chính xác giao dịch MB dòng ${rows.length + 1}; chưa nhập dữ liệu.`);
       }
       rows.push({
