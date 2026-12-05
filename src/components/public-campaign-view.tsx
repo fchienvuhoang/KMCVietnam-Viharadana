@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Download, HeartHandshake, Info, Link2, Loader2, Search, X } from "lucide-react";
+import { CircleCheck, Download, ArrowDownLeft, ArrowUpRight, HeartHandshake, Info, Link2, Loader2, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PublicCampaignData, PublicCampaignTransaction } from "@/lib/public-campaign";
@@ -20,107 +20,63 @@ const statusClassNames = {
 };
 
 export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
+  const [filter, setFilter] = useState("ALL");
   const [query, setQuery] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState<PublicCampaignTransaction | null>(null);
   const [selectedBillId, setSelectedBillId] = useState<string | null>(null);
   const normalizedQuery = normalizeTransferText(query);
 
   const filteredTransactions = useMemo(() => {
-    if (!normalizedQuery) {
-      return [...data.transactions].sort(compareTransactionNewestFirst);
-    }
-
     return data.transactions.filter((transaction) => {
-      return normalizeTransferText(
+      const type = transaction.creditAmount > 0 ? "INCOME" : transaction.outflowType;
+      return (filter === "ALL" || type === filter) && (!normalizedQuery || normalizeTransferText(
         `${transaction.description} ${transaction.refundLinks.map((link) => link.description).join(" ")}`,
-      ).includes(normalizedQuery);
+      ).includes(normalizedQuery));
     }).sort(compareTransactionNewestFirst);
-  }, [data.transactions, normalizedQuery]);
+  }, [data.transactions, normalizedQuery, filter]);
 
   return (
-    <div className="min-h-screen bg-[#fff8fb] text-[#2d1726]">
-      <header
-        className="public-campaign-hero relative isolate overflow-hidden border-b border-[#dba8bf] bg-[#f7eaf0]"
-      >
-        <Image
-          src="/assets/dhamma-celestial-mangosteen-painted-mobile.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(max-width: 767px) 100vw, 1px"
-          className="object-cover object-top md:hidden"
-        />
-        <Image
-          src="/assets/dhamma-celestial-mangosteen-painted.jpg"
-          alt=""
-          fill
-          priority
-          sizes="(min-width: 768px) 100vw, 1px"
-          className="hidden object-cover object-center md:block"
-        />
-        <div className="absolute inset-0 bg-[#fff8fb]/35 sm:bg-[#fff8fb]/58" />
-        <div className="relative z-10 mx-auto max-w-6xl px-4 py-2 sm:px-6 sm:py-4">
-          <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] lg:gap-5">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-white shadow-[0_5px_16px_rgba(76,23,59,0.2)] sm:h-12 sm:w-12">
-                  <Image
-                    src="/assets/kmc-vietnam-mark.svg"
-                    alt="Logo KMCVietnam-Vihāradāna"
-                    fill
-                    sizes="64px"
-                    className="scale-[1.16] object-cover"
-                  />
-                </span>
-                <span className="rounded-md bg-[#4c173b] px-3 py-1.5 font-mono text-xs font-semibold text-white shadow-sm">
-                  Thiện pháp {data.code}
-                </span>
-                <span className={`rounded-md border px-3 py-1.5 text-xs font-semibold ${statusClassNames[data.status]}`}>
-                  {statusLabels[data.status]}
-                </span>
+    <div className="min-h-screen bg-[#f8f6f8] text-[#2d1726]">
+      <header className="relative isolate overflow-hidden border-b border-[#eadde4] bg-[#f7eff3]">
+        <Image src="/assets/dhamma-celestial-mangosteen-painted.jpg" alt="" fill priority sizes="100vw" className="object-cover object-center opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#fcf9fb] via-[#fcf9fb]/90 to-[#fcf9fb]/30" />
+        <div className="relative mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Image src="/assets/kmc-vietnam-mark.svg" alt="KMCVietnam" width={40} height={40} className="rounded-full border border-white bg-white shadow-sm" />
+              <div>
+                <p className="text-xs font-bold tracking-wide text-[#4c173b]">KMCVietnam · Vihāradāna</p>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-[#8f6d7e]">Dāna puñña · Thiện pháp bố thí</p>
               </div>
-
-              <p className="mt-2 text-xs font-bold uppercase text-[#a43d6a] sm:text-sm">
-                DĀNA PUÑÑA
-              </p>
-              <h1 className="mt-2 max-w-3xl break-words rounded-lg border border-white/70 bg-white/50 px-4 py-2 text-2xl font-bold leading-tight text-[#4a1838] shadow-[0_8px_22px_rgba(76,23,59,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-2xl sm:shadow-none sm:backdrop-blur-none">
-                {data.name}
-              </h1>
-              {data.description ? (
-                <p className="mt-3 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-[#624b59] sm:text-base">
-                  {data.description}
-                </p>
-              ) : null}
             </div>
-
-            <section className="overflow-hidden rounded-lg border border-[#d79bb8] bg-white/95 shadow-lg shadow-[#4c173b]/12" aria-label="Tổng quan tịnh tài">
-              <div className="bg-[#4c173b] px-4 py-2 text-white sm:px-5">
-                <p className="text-xs font-semibold uppercase text-[#f2c5d8]">Tịnh tài hiện còn</p>
-                <p className="mt-2 break-words text-3xl font-bold leading-tight sm:text-2xl">{money(data.balance)}</p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-[#efd3df]">
-                <SummaryStat label="Hùn phước sau hoàn lại" value={money(data.income)} tone="jade" />
-                <SummaryStat label="Đã cúng dường" value={money(data.expenses)} tone="gold" />
-                <SummaryStat label="Chi phí SMS" value={money(data.smsFees)} tone="dark" />
-                <SummaryStat label="Đã hoàn lại" value={money(data.refunds)} tone="gold" />
-                <SummaryStat label="Lượt hùn phước" value={data.transactionCount.toLocaleString("vi-VN")} tone="dark" />
-              </div>
-            </section>
+            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusClassNames[data.status]}`}>
+              {statusLabels[data.status]}
+            </span>
           </div>
-
-          <div className="mt-3 flex max-w-3xl items-start gap-2 border-l-2 border-[#b94f79] pl-3 text-xs leading-5 text-[#624b59]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a43d6a]" />
-            <p>
-              Hoàn lại là những khoản chuyển trả cho thí chủ để thí chủ tác ý lại,
-              hoặc do thí chủ chuyển nhầm thiện pháp nên được hoàn lại.
-            </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
+            <span className="w-fit shrink-0 rounded-lg border border-[#e4ccda] bg-white/80 px-2.5 py-1 font-mono text-xs font-semibold text-[#8a3b63]">{data.code}</span>
+            <div className="min-w-0">
+              <h1 className="break-words text-xl font-bold leading-snug tracking-tight text-[#421b34] sm:text-2xl">{data.name}</h1>
+              {data.description ? <p className="mt-1.5 max-w-3xl whitespace-pre-wrap text-sm leading-5 text-[#796372]">{data.description}</p> : null}
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-2 sm:px-6 sm:py-4">
+      <main className="mx-auto max-w-6xl space-y-4 px-4 py-4 sm:px-6 sm:py-5">
+        <section aria-label="Tổng quan tịnh tài" className="grid grid-cols-2 overflow-hidden rounded-2xl border border-[#e8dce3] bg-white shadow-[0_4px_20px_rgba(76,23,59,0.04)] sm:grid-cols-3 lg:grid-cols-6">
+          <div className="flex min-w-0 flex-col justify-center bg-[#4c173b] px-4 py-3 text-white">
+            <p className="text-[11px] text-[#eacbdc]">Tịnh tài hiện còn</p>
+            <p className="mt-1 break-words text-xl font-bold tracking-tight tabular-nums">{money(data.balance)}</p>
+          </div>
+          <SummaryStat label="Hùn phước sau hoàn lại" value={money(data.income)} tone="jade" />
+          <SummaryStat label="Đã cúng dường" value={money(data.expenses)} tone="gold" />
+          <SummaryStat label="Chi phí SMS" value={money(data.smsFees)} tone="dark" />
+          <SummaryStat label="Đã hoàn lại" value={money(data.refunds)} tone="dark" />
+          <SummaryStat label="Lượt hùn phước" value={data.transactionCount.toLocaleString("vi-VN")} tone="dark" />
+        </section>
         {data.bills.some((bill) => !bill.transactionId) ? (
-          <section className="mb-5 rounded-lg border border-[#edcddb] bg-white p-3 shadow-[0_10px_30px_rgba(76,23,59,0.08)] sm:p-5">
+          <section className="mb-5 rounded-2xl border border-[#e8dce3] bg-white p-3 shadow-[0_4px_20px_rgba(76,23,59,0.03)] sm:p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-[#4a1838]">Bill chưa gắn khoản cúng dường</h2>
@@ -157,10 +113,10 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           </section>
         ) : null}
 
-        <section className="rounded-lg border border-[#edcddb] bg-white p-3 shadow-[0_10px_30px_rgba(76,23,59,0.08)] sm:p-5">
+        <section className="rounded-2xl border border-[#e8dce3] bg-white p-3 shadow-[0_4px_20px_rgba(76,23,59,0.03)] sm:p-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#b63f70] text-white shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f6edf2] text-[#8a3b63]">
                 <HeartHandshake className="h-5 w-5" />
               </span>
               <div className="min-w-0">
@@ -177,13 +133,20 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Tìm theo phương danh hoặc nội dung"
-                className="min-h-10 w-full rounded-md border border-[#e4b2c8] bg-[#fffafd] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#b63f70] focus:ring-2 focus:ring-[#f8dce8]"
+                aria-label="Tìm giao dịch"
+                placeholder="Tìm phương danh, nội dung…"
+                className="min-h-10 w-full rounded-xl border border-[#e8dce3] bg-[#faf8fa] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#b63f70] focus:ring-2 focus:ring-[#f8dce8]"
               />
             </div>
           </div>
 
-          <div className="mt-3 space-y-2 md:hidden">
+          <div className="mt-3 flex gap-1 overflow-x-auto border-t border-[#f1e8ed] pt-3 pb-1" role="group" aria-label="Lọc loại giao dịch">
+            {[["ALL", "Tất cả"], ["INCOME", "Hùn phước"], ["DONATION", "Cúng dường"], ["SMS_FEE", "Chi phí SMS"], ["REFUND", "Hoàn lại"]].map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a3b63] ${filter === value ? "bg-[#4c173b] text-white" : "text-[#796372] hover:bg-[#f6edf2]"}`}>{label}</button>
+            ))}
+          </div>
+
+          <div className="mt-2 divide-y divide-[#f1e8ed] md:hidden">
             {filteredTransactions.map((transaction, index) => (
               <PublicTransactionCard
                 key={transaction.id}
@@ -195,13 +158,13 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             {filteredTransactions.length === 0 ? <EmptyState /> : null}
           </div>
 
-          <div className="mt-3 hidden overflow-hidden rounded-lg border border-[#edcddb] md:block">
-            <div className="max-h-[720px] overflow-auto">
+          <div className="mt-2 hidden overflow-hidden rounded-xl border border-[#eee5ea] md:block">
+            <div className="max-h-[70vh] overflow-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
-                <thead className="sticky top-0 bg-[#fff1f6] text-xs uppercase text-[#684e5b]">
+                <thead className="sticky top-0 z-10 bg-[#f8f4f6] text-[11px] text-[#684e5b]">
                   <tr>
                     <th className="px-4 py-2">Ngày</th>
-                    <th className="px-4 py-2">Giao dịch thu chi</th>
+                    <th className="px-4 py-2">Phương danh / Nội dung</th>
                     <th className="px-4 py-2">Loại</th>
                     <th className="px-4 py-2 text-right">Số tiền</th>
                     <th className="px-4 py-2 text-right">Thao tác</th>
@@ -227,6 +190,11 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
           </div>
         </section>
+        <p className="flex items-start gap-2 px-1 text-[11px] leading-5 text-[#88717e]">
+          <Info className="mt-1 h-3 w-3 shrink-0" />
+          Hoàn lại là khoản chuyển trả cho thí chủ để tác ý lại hoặc do chuyển nhầm thiện pháp. Chi phí SMS được tính riêng và trừ vào tịnh tài hiện còn.
+        </p>
+        <footer className="pb-2 text-center text-[10px] tracking-wide text-[#a08b97]">KMCVietnam · Hoan hỷ tùy hỷ mọi thiện tâm</footer>
       </main>
 
       {selectedTransaction ? (
@@ -284,28 +252,24 @@ function PublicTransactionCard({
 
   return (
     <article
-      className="cursor-pointer overflow-hidden rounded-lg border border-[#e8b8cc] bg-white shadow-[0_6px_18px_rgba(76,23,59,0.09)] transition hover:border-[#cf7da1] hover:shadow-[0_8px_24px_rgba(76,23,59,0.14)]"
-      role="button"
-      tabIndex={0}
-      onClick={onViewDetails}
-      onKeyDown={(event) => {
-        if ((event.key === "Enter" || event.key === " ") && onViewDetails) {
-          event.preventDefault();
-          onViewDetails();
-        }
-      }}
-      aria-label="Xem chi tiết giao dịch"
+      className="group cursor-pointer py-2.5 outline-none transition hover:bg-[#fcf9fb] focus-visible:ring-2 focus-visible:ring-[#8a3b63]"
+      role="button" tabIndex={0} onClick={onViewDetails}
+      onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onViewDetails?.(); } }}
+      aria-label={`Xem giao dịch ${index}: ${transaction.description}`}
     >
-      <div className={`flex items-center justify-between gap-2 px-3 py-2 ${meta.cardHeaderClassName}`}>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
-          <span className="text-[#75616c]">{index}. {dateOnly(transaction.transactionDate)}</span>
-          <span className={`rounded border px-1.5 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
+      <div className="flex items-start gap-2.5">
+        <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${meta.cardHeaderClassName} ${meta.amountClassName}`}>
+          {transaction.creditAmount > 0 ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-[10px] text-[#8d7884]">{dateOnly(transaction.transactionDate)}</span>
+            <span className={`shrink-0 text-sm font-bold tabular-nums ${meta.amountClassName}`}>{transaction.creditAmount > 0 ? "+" : "−"}{money(meta.amount)}</span>
+          </div>
+          <p className="mt-0.5 line-clamp-2 break-words text-[13px] font-medium leading-5 text-[#3c2b35]">{transaction.description}</p>
+          <span className={`mt-1 inline-flex rounded px-1.5 py-0.5 text-[10px] font-medium ${meta.className}`}>{meta.label}</span>
+          <RefundRelationship transaction={transaction} />
         </div>
-        <span className={`shrink-0 text-sm font-bold ${meta.amountClassName}`}>{money(meta.amount)}</span>
-      </div>
-      <div className="px-3 py-2">
-        <p className="line-clamp-2 break-words text-sm font-medium leading-5 text-[#31222b]">{transaction.description}</p>
-        <RefundRelationship transaction={transaction} />
       </div>
     </article>
   );
@@ -322,7 +286,7 @@ function PublicTransactionRow({
 
   return (
     <tr
-      className="cursor-pointer transition-colors hover:bg-[#fff7fa]"
+      className="cursor-pointer transition-colors even:bg-[#fdfbfc] hover:bg-[#f8f1f5] focus-visible:outline-2 focus-visible:outline-[#8a3b63]"
       onClick={onViewDetails}
       tabIndex={0}
       onKeyDown={(event) => {
@@ -335,7 +299,7 @@ function PublicTransactionRow({
     >
       <td className="whitespace-nowrap px-4 py-2 align-top text-[#75616c]">{dateOnly(transaction.transactionDate)}</td>
       <td className="max-w-2xl px-4 py-2 align-top">
-        <div className="whitespace-pre-wrap break-words font-semibold text-[#31222b]">{transaction.description}</div>
+        <div className="line-clamp-2 break-words font-medium leading-5 text-[#3c2b35]">{transaction.description}</div>
         <RefundRelationship transaction={transaction} />
       </td>
       <td className="whitespace-nowrap px-4 py-2 align-top">
@@ -563,9 +527,9 @@ function SummaryStat({
   const color = tone === "jade" ? "text-[#2d765b]" : tone === "gold" ? "text-[#a93d68]" : "text-[#4a1838]";
 
   return (
-    <div className="min-w-0 bg-[#fffafd] px-4 py-2 sm:px-5 sm:py-4">
-      <div className="text-xs leading-5 text-[#75606e]">{label}</div>
-      <div className={`mt-1 break-words text-sm font-bold ${color}`}>{value}</div>
+    <div className="min-w-0 border-b border-r border-[#f0e7ed] px-3 py-3 sm:px-4">
+      <div className="text-[11px] leading-4 text-[#89717f]">{label}</div>
+      <div className={`mt-1.5 break-words text-sm font-semibold tabular-nums ${color}`}>{value}</div>
     </div>
   );
 }
@@ -576,7 +540,7 @@ function transactionMeta(transaction: PublicCampaignTransaction) {
       label: "Hùn phước",
       amount: transaction.creditAmount,
       className: "border-[#9fd9c0] bg-[#effbf5] text-[#247257]",
-      amountClassName: "text-[#b33969]",
+      amountClassName: "text-[#247257]",
       cardHeaderClassName: "bg-[#fff5f9]",
     };
   }
