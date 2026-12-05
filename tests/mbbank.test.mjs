@@ -75,6 +75,35 @@ test('MB: rejects Excel or renamed non-PDF files before parsing', async () => {
   await assert.rejects(() => parseMbStatement(Buffer.from('not a PDF')), /PDF sao kê MB gốc/);
 });
 
+test('MB: preserves SMS fee and tax sharing an account/service/date reference', () => {
+  const pages = sample();
+  const reference = '0001234567.SMSCOBAN.20260815';
+  for (const c of pages[0].cells) {
+    if (c.x === 89) c.text = reference;
+    if (c.y === 200 && c.x === 242) c.text = '25,000.00';
+    if (c.y === 245 && c.x === 242) c.text = '2,500.00';
+    if (c.y === 245 && c.x === 310) c.text = '0.00';
+    if (c.y === 285 && c.x === 242) c.text = '27,500';
+    if (c.y === 290 && c.x === 310) c.text = '0.00';
+  }
+  const parsed = parseMbPages(pages);
+  assert.deepEqual(parsed.rows.map(r => r.debitAmount), [25000, 2500]);
+  assert.deepEqual(parsed.rows.map(r => r.detail), [
+    `MB:0001234567:${reference}:debit:25000`,
+    `MB:0001234567:${reference}:debit:2500`,
+  ]);
+  assert.deepEqual(parseMbPages(pages).rows, parsed.rows);
+  const refCell = pages[0].cells.find(c => c.x === 89 && c.y === 200);
+  for (const invalid of ['0009999999.SMSCOBAN.20260815', '0001234567.SMSCOBAN.20260814']) {
+    refCell.text = invalid;
+    assert.throws(() => parseMbPages(pages), /dòng 1/);
+  }
+  refCell.text = reference;
+  pages[0].cells.find(c => c.y === 245 && c.x === 242).text = '25,000.00';
+  pages[0].cells.find(c => c.y === 285 && c.x === 242).text = '50,000';
+  assert.throws(() => parseMbPages(pages), /trùng/);
+});
+
 
 test('MB: preserves separate fees sharing an alphanumeric CHG reference', () => {
   const pages = sample();
