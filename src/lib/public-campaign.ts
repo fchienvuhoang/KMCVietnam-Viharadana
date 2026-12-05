@@ -5,7 +5,7 @@ import { getPrisma, withDatabaseReadRetry } from "@/lib/prisma";
 import { redactPhoneNumbers } from "@/lib/privacy";
 import { makeCampaignCode } from "@/lib/text";
 
-const PUBLIC_CAMPAIGN_DATA_CACHE_VERSION = "public-without-treasury-v9";
+const PUBLIC_CAMPAIGN_DATA_CACHE_VERSION = "public-sms-fees-v10";
 const PUBLIC_CAMPAIGN_LIST_TAG = "public-campaign-list";
 
 export type ActivePublicCampaign = {
@@ -21,6 +21,7 @@ export type PublicCampaignData = {
   status: "ACTIVE" | "PAUSED" | "COMPLETED";
   income: number;
   expenses: number;
+  smsFees: number;
   refunds: number;
   balance: number;
   transactionCount: number;
@@ -45,7 +46,7 @@ export type PublicCampaignTransaction = {
   description: string;
   debitAmount: number;
   creditAmount: number;
-  outflowType: "DONATION" | "REFUND";
+  outflowType: "DONATION" | "SMS_FEE" | "REFUND";
   refundLinks: PublicRefundLink[];
 };
 
@@ -151,7 +152,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     return null;
   }
 
-  const [transactionSums, refundSums, allocationSums, transactions, allocations, bills, donations] = await Promise.all([
+  const [transactionSums, refundSums, smsSums, allocationSums, transactions, allocations, bills, donations] = await Promise.all([
     prisma.bankTransaction.aggregate({
       where: {
         campaignId: campaign.id,
@@ -168,6 +169,10 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
       _sum: { debitAmount: true },
       _count: true,
     }),
+    prisma.bankTransaction.aggregate({
+      where: { campaignId: campaign.id, outflowType: "SMS_FEE" },
+      _sum: { debitAmount: true },
+    }),
     prisma.transactionAllocation.aggregate({
       where: { campaignId: campaign.id },
       _sum: { amount: true },
@@ -176,7 +181,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     prisma.bankTransaction.findMany({
       where: {
         campaignId: campaign.id,
-        outflowType: { in: ["DONATION", "REFUND"] },
+        outflowType: { in: ["DONATION", "SMS_FEE", "REFUND"] },
       },
       select: {
         id: true,
@@ -249,6 +254,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     decimalToNumber(transactionSums._sum.creditAmount) +
     decimalToNumber(allocationSums._sum.amount);
   const expenses = decimalToNumber(transactionSums._sum.debitAmount);
+  const smsFees = decimalToNumber(smsSums._sum.debitAmount);
   const refunds = decimalToNumber(refundSums._sum.debitAmount);
   const publicTransactions: PublicCampaignTransaction[] = [
     ...transactions.map((transaction) => ({
@@ -259,7 +265,7 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
       description: redactPhoneNumbers(transaction.description),
       debitAmount: decimalToNumber(transaction.debitAmount),
       creditAmount: decimalToNumber(transaction.creditAmount),
-      outflowType: transaction.outflowType as "DONATION" | "REFUND",
+      outflowType: transaction.outflowType as "DONATION" | "SMS_FEE" | "REFUND",
       refundLinks: transaction.creditAmount.greaterThan(0)
         ? transaction.receivedRefundLinks.map((link) => ({
             amount: decimalToNumber(link.amount),
@@ -306,8 +312,9 @@ async function loadPublicCampaignData(code: string): Promise<PublicCampaignData 
     status: campaign.status,
     income: grossIncome - refunds,
     expenses,
+    smsFees,
     refunds,
-    balance: grossIncome - refunds - expenses,
+    balance: grossIncome - refunds - expenses - smsFees,
     transactionCount: transactionSums._count + allocationSums._count,
     transactions: publicTransactions,
     donations: donations.map((transaction) => ({

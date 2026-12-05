@@ -26,6 +26,7 @@ enum ClassificationStatus {
 
 enum CampaignOutflowType {
   DONATION
+  SMS_FEE
   REFUND
   TREASURER_TRANSFER
 }

@@ -289,7 +289,7 @@ function Dashboard({ data }: { data: DashboardData }) {
   async function assignTransaction(
     transactionId: string,
     campaignId: string | null,
-    outflowType?: "DONATION" | "REFUND" | "TREASURER_TRANSFER",
+    outflowType?: "DONATION" | "SMS_FEE" | "REFUND" | "TREASURER_TRANSFER",
   ) {
     setError(null);
     setMessage(null);
@@ -640,7 +640,7 @@ function TransactionTable({
   campaigns: CampaignSummary[];
   pendingTransactionId: string | null;
   isBulkAssigning: boolean;
-  onAssign: (transactionId: string, campaignId: string | null, outflowType?: "DONATION" | "REFUND" | "TREASURER_TRANSFER") => void;
+  onAssign: (transactionId: string, campaignId: string | null, outflowType?: "DONATION" | "SMS_FEE" | "REFUND" | "TREASURER_TRANSFER") => void;
   onBulkAssign: (transactionIds: string[], campaignId: string) => Promise<boolean>;
   onSplit: (transaction: TransactionSummary) => void;
 }) {
@@ -902,6 +902,8 @@ function StatementReceiptModal({
     ? "Tiền vào"
     : transaction.outflowType === "TREASURER_TRANSFER"
       ? "Chuyển thủ quỹ"
+    : transaction.outflowType === "SMS_FEE"
+      ? "Chi phí SMS"
     : transaction.outflowType === "REFUND"
       ? "Hoàn lại"
       : "Tiền ra";
@@ -1153,6 +1155,7 @@ function CampaignTable({
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 text-right text-amber-700">
                   {money(campaign.expenses)}
+                  <div className="text-xs text-slate-500">SMS: {money(campaign.smsFees)}</div>
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 text-right text-rose-700">
                   {money(campaign.refunds)}
@@ -1206,7 +1209,7 @@ function DebitTransactionTable({
   transactions: TransactionSummary[];
   campaigns: CampaignSummary[];
   pendingTransactionId: string | null;
-  onAssign: (transactionId: string, campaignId: string | null, outflowType?: "DONATION" | "REFUND" | "TREASURER_TRANSFER") => void;
+  onAssign: (transactionId: string, campaignId: string | null, outflowType?: "DONATION" | "SMS_FEE" | "REFUND" | "TREASURER_TRANSFER") => void;
   onLinkRefund: (transaction: TransactionSummary) => void;
 }) {
   const sortedCampaigns = sortCampaignsForSelection(campaigns);
@@ -1274,12 +1277,13 @@ function DebitTransactionTable({
                       onAssign(
                         transaction.id,
                         transaction.campaign?.id ?? null,
-                        event.target.value as "DONATION" | "REFUND" | "TREASURER_TRANSFER",
+                        event.target.value as "DONATION" | "SMS_FEE" | "REFUND" | "TREASURER_TRANSFER",
                       )
                     }
                     className="w-32 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                   >
                     <option value="DONATION">Cúng dường</option>
+                    <option value="SMS_FEE">Chi phí SMS</option>
                     <option value="REFUND">Hoàn lại</option>
                     <option value="TREASURER_TRANSFER">Chuyển thủ quỹ</option>
                   </select>
@@ -1904,6 +1908,7 @@ function buildCampaignStatement(campaign: CampaignSummary, expenses: StatementEx
       "",
       `💰 Tổng hùn phước: ${money(campaign.income)}`,
       `💝 Tổng cúng dường: ${money(campaign.expenses)}`,
+      `📱 Chi phí SMS: ${money(campaign.smsFees)}`,
       `🌿 Tịnh tài hiện tại: ${money(campaign.balance)}`,
       "",
       `CHI TIẾT ${String(expenses.length).padStart(2, "0")} KHOẢN CÚNG DƯỜNG`,
@@ -2335,7 +2340,8 @@ function CampaignModal({
               <>
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <MiniStat label="Hùn phước" value={money(campaign.income)} />
-                  <MiniStat label="Chi" value={money(campaign.expenses)} />
+                  <MiniStat label="Cúng dường" value={money(campaign.expenses)} />
+                  <MiniStat label="Chi phí SMS" value={money(campaign.smsFees)} />
                   <MiniStat label="Đã chuyển thủ quỹ" value={money(campaign.treasuryTransfers)} />
                   <MiniStat label="Còn trong tài khoản" value={money(campaign.heldBalance)} />
                   <MiniStat label="GD" value={campaign.transactionCount.toLocaleString("vi-VN")} />

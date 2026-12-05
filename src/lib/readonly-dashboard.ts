@@ -25,6 +25,7 @@ export type ReadonlyDashboardData = {
     status: "ACTIVE" | "PAUSED" | "COMPLETED";
     income: number;
     expenses: number;
+    smsFees: number;
     refunds: number;
     balance: number;
     treasuryTransfers: number;
@@ -35,7 +36,7 @@ export type ReadonlyDashboardData = {
 
 export async function getReadonlyDashboardData(): Promise<ReadonlyDashboardData> {
   const prisma = getPrisma();
-  const [campaigns, transactionSums, refundSums, transferSums, allocationSums, bankAccount, latestImport] = await Promise.all([
+  const [campaigns, transactionSums, refundSums, transferSums, smsSums, allocationSums, bankAccount, latestImport] = await Promise.all([
     prisma.campaign.findMany({
       select: {
         id: true,
@@ -60,6 +61,12 @@ export async function getReadonlyDashboardData(): Promise<ReadonlyDashboardData>
     prisma.bankTransaction.groupBy({
       by: ["campaignId"],
       where: { campaignId: { not: null }, outflowType: "TREASURER_TRANSFER" },
+      _sum: { debitAmount: true },
+      _count: { _all: true },
+    }),
+    prisma.bankTransaction.groupBy({
+      by: ["campaignId"],
+      where: { outflowType: "SMS_FEE" },
       _sum: { debitAmount: true },
       _count: { _all: true },
     }),
@@ -104,11 +111,12 @@ export async function getReadonlyDashboardData(): Promise<ReadonlyDashboardData>
     const allocatedIncome = decimalToNumber(allocation?._sum.amount);
     const refunds = decimalToNumber(refund?._sum.debitAmount);
     const allocationCount = allocation?._count._all ?? 0;
+    const sms = smsSums.find(item => item.campaignId === campaign.id);
     const transfer = transferSums.find(item => item.campaignId === campaign.id);
     return {
       ...campaign,
-      ...calculateCampaignFunds((sums?.income ?? 0) + allocatedIncome, sums?.expenses ?? 0, refunds, decimalToNumber(transfer?._sum.debitAmount)),
-      transactionCount: (sums?.transactionCount ?? 0) + allocationCount + (transfer?._count._all ?? 0) + (refund?._count._all ?? 0),
+      ...calculateCampaignFunds((sums?.income ?? 0) + allocatedIncome, sums?.expenses ?? 0, refunds, decimalToNumber(transfer?._sum.debitAmount), decimalToNumber(sms?._sum.debitAmount)),
+      transactionCount: (sms?._count._all ?? 0) + (sums?.transactionCount ?? 0) + allocationCount + (transfer?._count._all ?? 0) + (refund?._count._all ?? 0),
     };
   });
 

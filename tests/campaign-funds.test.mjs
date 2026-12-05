@@ -28,5 +28,17 @@ test('correcting a transfer back to a donation preserves held money but changes 
 test('campaigns remain separate and negative balances reveal incomplete funding', () => {
   assert.equal(calculateCampaignFunds(10, 0, 0, 15).heldBalance, -5);
   assert.equal(calculateCampaignFunds(50, 0, 0, 0).heldBalance, 50);
-  assert.deepEqual(calculateCampaignFunds(0, 0, 0, 0), {income:0, expenses:0, refunds:0, treasuryTransfers:0, balance:0, heldBalance:0});
+  assert.deepEqual(calculateCampaignFunds(0, 0, 0, 0), {smsFees:0, income:0, expenses:0, refunds:0, treasuryTransfers:0, balance:0, heldBalance:0});
+});
+
+test('SMS fees reduce balances separately from donations and refunds', () => {
+  const funds = calculateCampaignFunds(1_000_000, 200_000, 100_000, 300_000, 15_000);
+  assert.equal(funds.smsFees, 15_000);
+  assert.equal(funds.income, 900_000);
+  assert.equal(funds.expenses, 200_000);
+  assert.equal(funds.balance, 685_000);
+  assert.equal(funds.heldBalance, 385_000);
+  const reclassified = calculateCampaignFunds(1_000_000, 215_000, 100_000, 300_000);
+  assert.equal(funds.balance, reclassified.balance);
+  assert.equal(funds.heldBalance, reclassified.heldBalance);
 });

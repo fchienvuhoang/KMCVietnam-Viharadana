@@ -59,11 +59,11 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
           className="hidden object-cover object-center md:block"
         />
         <div className="absolute inset-0 bg-[#fff8fb]/35 sm:bg-[#fff8fb]/58" />
-        <div className="relative z-10 mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-9 lg:py-12">
-          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] lg:gap-10">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-2 sm:px-6 sm:py-4">
+          <div className="grid items-center gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.75fr)] lg:gap-5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-white bg-white shadow-[0_5px_16px_rgba(76,23,59,0.2)] sm:h-16 sm:w-16">
+                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-white shadow-[0_5px_16px_rgba(76,23,59,0.2)] sm:h-12 sm:w-12">
                   <Image
                     src="/assets/kmc-vietnam-mark.svg"
                     alt="Logo KMCVietnam-Vihāradāna"
@@ -80,10 +80,10 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
                 </span>
               </div>
 
-              <p className="mt-6 text-xs font-bold uppercase text-[#a43d6a] sm:text-sm">
+              <p className="mt-2 text-xs font-bold uppercase text-[#a43d6a] sm:text-sm">
                 DĀNA PUÑÑA
               </p>
-              <h1 className="mt-2 max-w-3xl break-words rounded-lg border border-white/70 bg-white/50 px-4 py-3 text-2xl font-bold leading-tight text-[#4a1838] shadow-[0_8px_22px_rgba(76,23,59,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-4xl sm:shadow-none sm:backdrop-blur-none">
+              <h1 className="mt-2 max-w-3xl break-words rounded-lg border border-white/70 bg-white/50 px-4 py-2 text-2xl font-bold leading-tight text-[#4a1838] shadow-[0_8px_22px_rgba(76,23,59,0.1)] backdrop-blur-sm sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-2xl sm:shadow-none sm:backdrop-blur-none">
                 {data.name}
               </h1>
               {data.description ? (
@@ -94,20 +94,21 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
 
             <section className="overflow-hidden rounded-lg border border-[#d79bb8] bg-white/95 shadow-lg shadow-[#4c173b]/12" aria-label="Tổng quan tịnh tài">
-              <div className="bg-[#4c173b] px-5 py-5 text-white sm:px-6">
+              <div className="bg-[#4c173b] px-4 py-2 text-white sm:px-5">
                 <p className="text-xs font-semibold uppercase text-[#f2c5d8]">Tịnh tài hiện còn</p>
-                <p className="mt-2 break-words text-3xl font-bold leading-tight sm:text-4xl">{money(data.balance)}</p>
+                <p className="mt-2 break-words text-3xl font-bold leading-tight sm:text-2xl">{money(data.balance)}</p>
               </div>
-              <div className="grid grid-cols-2 divide-x divide-y divide-[#efd3df]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 divide-x divide-y divide-[#efd3df]">
                 <SummaryStat label="Hùn phước sau hoàn lại" value={money(data.income)} tone="jade" />
                 <SummaryStat label="Đã cúng dường" value={money(data.expenses)} tone="gold" />
+                <SummaryStat label="Chi phí SMS" value={money(data.smsFees)} tone="dark" />
                 <SummaryStat label="Đã hoàn lại" value={money(data.refunds)} tone="gold" />
                 <SummaryStat label="Lượt hùn phước" value={data.transactionCount.toLocaleString("vi-VN")} tone="dark" />
               </div>
             </section>
           </div>
 
-          <div className="mt-5 flex max-w-3xl items-start gap-2 border-l-2 border-[#b94f79] pl-3 text-xs leading-5 text-[#624b59]">
+          <div className="mt-3 flex max-w-3xl items-start gap-2 border-l-2 border-[#b94f79] pl-3 text-xs leading-5 text-[#624b59]">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a43d6a]" />
             <p>
               Hoàn lại là những khoản chuyển trả cho thí chủ để thí chủ tác ý lại,
@@ -117,7 +118,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+      <main className="mx-auto max-w-6xl px-4 py-2 sm:px-6 sm:py-4">
         {data.bills.some((bill) => !bill.transactionId) ? (
           <section className="mb-5 rounded-lg border border-[#edcddb] bg-white p-3 shadow-[0_10px_30px_rgba(76,23,59,0.08)] sm:p-5">
             <div className="flex items-center justify-between gap-3">
@@ -157,14 +158,14 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
         ) : null}
 
         <section className="rounded-lg border border-[#edcddb] bg-white p-3 shadow-[0_10px_30px_rgba(76,23,59,0.08)] sm:p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#b63f70] text-white shadow-sm">
                 <HeartHandshake className="h-5 w-5" />
               </span>
               <div className="min-w-0">
                 <h2 className="text-lg font-bold leading-6 text-[#4a1838]">
-                  Phương danh thí chủ hùn phước
+                  Giao dịch thu chi
                 </h2>
                 <p className="mt-1 text-xs text-[#78636f]">
                   {filteredTransactions.length.toLocaleString("vi-VN")} / {data.transactions.length.toLocaleString("vi-VN")} giao dịch công khai
@@ -182,7 +183,7 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             </div>
           </div>
 
-          <div className="mt-5 space-y-3 md:hidden">
+          <div className="mt-3 space-y-2 md:hidden">
             {filteredTransactions.map((transaction, index) => (
               <PublicTransactionCard
                 key={transaction.id}
@@ -194,16 +195,16 @@ export function PublicCampaignView({ data }: { data: PublicCampaignData }) {
             {filteredTransactions.length === 0 ? <EmptyState /> : null}
           </div>
 
-          <div className="mt-5 hidden overflow-hidden rounded-lg border border-[#edcddb] md:block">
+          <div className="mt-3 hidden overflow-hidden rounded-lg border border-[#edcddb] md:block">
             <div className="max-h-[720px] overflow-auto">
               <table className="w-full min-w-[820px] text-left text-sm">
                 <thead className="sticky top-0 bg-[#fff1f6] text-xs uppercase text-[#684e5b]">
                   <tr>
-                    <th className="px-4 py-3">Ngày</th>
-                    <th className="px-4 py-3">Phương danh thí chủ hùn phước</th>
-                    <th className="px-4 py-3">Loại</th>
-                    <th className="px-4 py-3 text-right">Số tiền</th>
-                    <th className="px-4 py-3 text-right">Thao tác</th>
+                    <th className="px-4 py-2">Ngày</th>
+                    <th className="px-4 py-2">Giao dịch thu chi</th>
+                    <th className="px-4 py-2">Loại</th>
+                    <th className="px-4 py-2 text-right">Số tiền</th>
+                    <th className="px-4 py-2 text-right">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f3dfe7] bg-white">
@@ -295,38 +296,16 @@ function PublicTransactionCard({
       }}
       aria-label="Xem chi tiết giao dịch"
     >
-      <div className={`grid grid-cols-[auto_minmax(0,1fr)] gap-3 border-b border-[#efd0dd] p-3 ${meta.cardHeaderClassName}`}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d887a9] bg-[#fffafd] text-sm font-bold text-[#a3315f] shadow-sm">
-          {index.toLocaleString("vi-VN")}
-        </span>
-        <div className="flex min-w-0 items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-xs font-medium text-[#75616c]">{dateOnly(transaction.transactionDate)}</div>
-            <div className={`mt-1 inline-flex rounded-md border px-2 py-1 text-xs font-semibold ${meta.className}`}>
-              {meta.label}
-            </div>
-          </div>
-          <div className="shrink-0 rounded-full border border-[#e5afc6] bg-white px-3 py-2 text-right shadow-[0_3px_10px_rgba(76,23,59,0.1)]">
-            <span className={`whitespace-nowrap text-sm font-bold ${meta.amountClassName}`}>
-              {money(meta.amount)}
-            </span>
-          </div>
+      <div className={`flex items-center justify-between gap-2 px-3 py-2 ${meta.cardHeaderClassName}`}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs">
+          <span className="text-[#75616c]">{index}. {dateOnly(transaction.transactionDate)}</span>
+          <span className={`rounded border px-1.5 py-0.5 font-semibold ${meta.className}`}>{meta.label}</span>
         </div>
+        <span className={`shrink-0 text-sm font-bold ${meta.amountClassName}`}>{money(meta.amount)}</span>
       </div>
-      <p className="whitespace-pre-wrap break-words px-3 py-4 text-sm font-semibold leading-6 text-[#31222b]">
-        {transaction.description}
-      </p>
-      <div className="px-3 pb-3">
+      <div className="px-3 py-2">
+        <p className="line-clamp-2 break-words text-sm font-medium leading-5 text-[#31222b]">{transaction.description}</p>
         <RefundRelationship transaction={transaction} />
-        {onViewDetails ? (
-          <button
-            type="button"
-            onClick={onViewDetails}
-            className="mt-3 w-full rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100"
-          >
-            Xem chi tiết
-          </button>
-        ) : null}
       </div>
     </article>
   );
@@ -354,17 +333,17 @@ function PublicTransactionRow({
       }}
       aria-label="Xem chi tiết giao dịch"
     >
-      <td className="whitespace-nowrap px-4 py-3 align-top text-[#75616c]">{dateOnly(transaction.transactionDate)}</td>
-      <td className="max-w-2xl px-4 py-3 align-top">
+      <td className="whitespace-nowrap px-4 py-2 align-top text-[#75616c]">{dateOnly(transaction.transactionDate)}</td>
+      <td className="max-w-2xl px-4 py-2 align-top">
         <div className="whitespace-pre-wrap break-words font-semibold text-[#31222b]">{transaction.description}</div>
         <RefundRelationship transaction={transaction} />
       </td>
-      <td className="whitespace-nowrap px-4 py-3 align-top">
+      <td className="whitespace-nowrap px-4 py-2 align-top">
         <span className={`inline-flex rounded-md border px-2 py-1 text-xs font-medium ${meta.className}`}>
           {meta.label}
         </span>
       </td>
-      <td className={`whitespace-nowrap px-4 py-3 text-right align-top font-bold ${meta.amountClassName}`}>
+      <td className={`whitespace-nowrap px-4 py-2 text-right align-top font-bold ${meta.amountClassName}`}>
         {money(meta.amount)}
       </td>
       <td className="whitespace-nowrap px-3 py-2 text-right align-top">
@@ -584,7 +563,7 @@ function SummaryStat({
   const color = tone === "jade" ? "text-[#2d765b]" : tone === "gold" ? "text-[#a93d68]" : "text-[#4a1838]";
 
   return (
-    <div className="min-w-0 bg-[#fffafd] px-4 py-3 sm:px-5 sm:py-4">
+    <div className="min-w-0 bg-[#fffafd] px-4 py-2 sm:px-5 sm:py-4">
       <div className="text-xs leading-5 text-[#75606e]">{label}</div>
       <div className={`mt-1 break-words text-sm font-bold ${color}`}>{value}</div>
     </div>
@@ -599,6 +578,16 @@ function transactionMeta(transaction: PublicCampaignTransaction) {
       className: "border-[#9fd9c0] bg-[#effbf5] text-[#247257]",
       amountClassName: "text-[#b33969]",
       cardHeaderClassName: "bg-[#fff5f9]",
+    };
+  }
+
+  if (transaction.outflowType === "SMS_FEE") {
+    return {
+      label: "Chi phí SMS",
+      amount: transaction.debitAmount,
+      className: "border-slate-300 bg-slate-50 text-slate-700",
+      amountClassName: "text-slate-700",
+      cardHeaderClassName: "bg-slate-50",
     };
   }
 

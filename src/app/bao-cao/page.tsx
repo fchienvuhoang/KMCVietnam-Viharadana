@@ -154,9 +154,10 @@ export default async function ReadonlyReportPage() {
                     </dd>
                   </div>
                   <div className="text-right">
-                    <dt className="text-xs text-zinc-500">Tổng chi</dt>
+                    <dt className="text-xs text-zinc-500">Cúng dường</dt>
                     <dd className="mt-1 break-words text-sm font-semibold text-amber-700">
                       {money(campaign.expenses)}
+                      <span className="block text-xs text-slate-500">SMS: {money(campaign.smsFees)}</span>
                     </dd>
                   </div>
                   <div>
@@ -201,7 +202,7 @@ export default async function ReadonlyReportPage() {
                   <th className="px-4 py-3">Trạng thái</th>
                   <th className="px-4 py-3 text-right">Lượt hùn phước</th>
                   <th className="px-4 py-3 text-right">Hùn phước</th>
-                  <th className="px-4 py-3 text-right">Tổng chi</th>
+                  <th className="px-4 py-3 text-right">Cúng dường</th>
                   <th className="px-4 py-3 text-right">Hoàn lại</th>
                   <th className="px-4 py-3 text-right">Đã chuyển thủ quỹ</th>
                   <th className="px-4 py-3 text-right">Còn trong tài khoản</th>
@@ -227,6 +228,7 @@ export default async function ReadonlyReportPage() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-amber-700">
                       {money(campaign.expenses)}
+                      <span className="block text-xs text-slate-500">SMS: {money(campaign.smsFees)}</span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right font-semibold text-rose-700">
                       {money(campaign.refunds)}
